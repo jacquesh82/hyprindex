@@ -158,7 +158,10 @@ pub fn private_runtime_or_unusable() -> PathBuf {
 /// Crée un fichier privé (0600) de façon exclusive, sans suivre de lien.
 pub fn create_private(path: &Path) -> std::io::Result<std::fs::File> {
     use std::os::unix::fs::OpenOptionsExt;
+    // lecture aussi : la base de l'index sur fichier s'écrit en partie par
+    // une projection partagée, qui exige un descripteur O_RDWR (MLG-501)
     std::fs::OpenOptions::new()
+        .read(true)
         .write(true)
         .create_new(true)
         .mode(0o600)
@@ -170,10 +173,20 @@ pub fn create_private(path: &Path) -> std::io::Result<std::fs::File> {
 /// puis renommage atomique.
 pub fn write_private(path: &Path, data: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
+    write_private_avec(path, |f| f.write_all(data))
+}
+
+/// [`write_private`] dont le contenu est écrit en flux par `ecrire` dans le
+/// fichier temporaire : rien n'est assemblé en mémoire (snapshot de
+/// l'index, MLG-497).
+pub fn write_private_avec(
+    path: &Path,
+    ecrire: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>,
+) -> std::io::Result<()> {
     let tmp = path.with_extension(format!("tmp{}", std::process::id()));
     let _ = std::fs::remove_file(&tmp);
     let r = create_private(&tmp).and_then(|mut f| {
-        f.write_all(data)?;
+        ecrire(&mut f)?;
         f.sync_all()?;
         std::fs::rename(&tmp, path)
     });
