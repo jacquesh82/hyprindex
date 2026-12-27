@@ -5,6 +5,7 @@
 resolver = "3"
 members = [
     "crates/hyprdesk-index",
+    "crates/hyprdesk-compositeur",
     "crates/hyprdesk-i18n",
     "crates/hyprdesk-preview",
 ]

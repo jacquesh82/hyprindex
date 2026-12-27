@@ -373,10 +373,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
 
 [[package]]
+name = "hyprdesk-compositeur"
+version = "0.5.2"
+
+[[package]]
 name = "hyprdesk-i18n"
 version = "0.5.2"
 dependencies = [
  "chrono",
+ "hyprdesk-compositeur",
  "toml 1.2.1+spec-1.1.0",
  "tracing",
 ]
@@ -387,6 +392,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "flate2",
+ "hyprdesk-compositeur",
  "hyprdesk-i18n",
  "hyprdesk-preview",
  "hyprpanel-core",
